@@ -227,6 +227,7 @@ export const setupAuthServer = ({
 
     const auth_port = authServerUrl.port;
     // Start the auth server
+    /* intentionally not invoke it for mcp inspector run against keycloak
     authApp.listen(auth_port, error => {
         if (error) {
             console.error('Failed to start server:', error);
@@ -234,6 +235,7 @@ export const setupAuthServer = ({
         }
         console.log(`OAuth Authorization Server listening on port ${auth_port}`);
     });
+    */
 
     // Note: we could fetch this from the server, but then we end up
     // with some top level async which gets annoying.
@@ -243,7 +245,10 @@ export const setupAuthServer = ({
         scopesSupported: ['mcp:tools']
     });
 
-    oauthMetadata.introspection_endpoint = new URL('/introspect', authServerUrl).href;
+    // for mcp inspector run against keycloak
+    // realm name: kyoto
+    //oauthMetadata.introspection_endpoint = new URL('/introspect', authServerUrl).href;
+    oauthMetadata.introspection_endpoint = new URL("/realms/kyoto/protocol/openid-connect/token/introspect", authServerUrl).href; 
 
     return oauthMetadata;
 };

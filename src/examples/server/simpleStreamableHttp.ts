@@ -462,7 +462,18 @@ let authMiddleware = null;
 if (useOAuth) {
     // Create auth middleware for MCP endpoints
     const mcpServerUrl = new URL(`http://localhost:${MCP_PORT}/mcp`);
-    const authServerUrl = new URL(`http://localhost:${AUTH_PORT}`);
+    /*
+       for mcp inspector run against keycloak
+       realm name: kyoto
+      "issuer": "http://localhost:8080/realms/kyoto",
+      "authorization_endpoint": "http://localhost:8080/realms/kyoto/protocol/openid-connect/auth",
+      "token_endpoint": "http://localhost:8080/realms/kyoto/protocol/openid-connect/token",
+      "introspection_endpoint": "http://localhost:8080/realms/kyoto/protocol/openid-connect/token/introspect",
+      "userinfo_endpoint": "http://localhost:8080/realms/kyoto/protocol/openid-connect/userinfo",
+      "jwks_uri": "http://localhost:8080/realms/kyoto/protocol/openid-connect/certs",
+    */
+    //const authServerUrl = new URL(`http://localhost:${AUTH_PORT}`);
+    const authServerUrl = new URL(`http://localhost:8080/realms/kyoto`);
 
     const oauthMetadata: OAuthMetadata = setupAuthServer({ authServerUrl, mcpServerUrl, strictResource: strictOAuth });
 
@@ -474,13 +485,26 @@ if (useOAuth) {
                 throw new Error('No token verification endpoint available in metadata');
             }
 
+            /*
+               for mcp inspector run against keycloak
+               client: mcp-server
+               clientSecret: F7gzxzdbQOAbmqCniIxSGAp8qABNdG0t (need to be updated when registering this client to keycloak)
+               aud: http://localhost:3000/mcp
+            */
             const response = await fetch(endpoint, {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
+                    // for mcp inspector run against keycloak
+                    // needed to be updated when registering this client to keycloak - mcp-server:"clientSecret"
+                    //'Content-Type': 'application/x-www-form-urlencoded'
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'Authorization': 'Basic bWNwLXNlcnZlcjpGN2d6eHpkYlFPQWJtcUNuaUl4U0dBcDhxQUJOZEcwdA=='
                 },
                 body: new URLSearchParams({
-                    token: token
+                    // for mcp inspector run against keycloak
+                    //token: token
+                    token: token,
+                    token_type_hint: 'access_token'
                 }).toString()
             });
 
@@ -513,7 +537,7 @@ if (useOAuth) {
         mcpAuthMetadataRouter({
             oauthMetadata,
             resourceServerUrl: mcpServerUrl,
-            scopesSupported: ['mcp:tools'],
+            scopesSupported: ['mcp:tools', 'mcp:prompts', 'mcp:resources'],
             resourceName: 'MCP Demo Server'
         })
     );
