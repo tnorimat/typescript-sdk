@@ -227,6 +227,7 @@ export const setupAuthServer = ({
 
     const auth_port = authServerUrl.port;
     // Start the auth server
+    /* to use Keycloak as an authorization server, not start the internal auth server.
     authApp.listen(auth_port, error => {
         if (error) {
             console.error('Failed to start server:', error);
@@ -234,6 +235,7 @@ export const setupAuthServer = ({
         }
         console.log(`OAuth Authorization Server listening on port ${auth_port}`);
     });
+    */
 
     // Note: we could fetch this from the server, but then we end up
     // with some top level async which gets annoying.
@@ -243,7 +245,10 @@ export const setupAuthServer = ({
         scopesSupported: ['mcp:tools']
     });
 
-    oauthMetadata.introspection_endpoint = new URL('/introspect', authServerUrl).href;
+    //oauthMetadata.introspection_endpoint = new URL('/introspect', authServerUrl).href;
+    // call keycloak's introspection endpoint : realm = mcp-test
+    const INTROSPECTION_PATH = process.env.AUTH_SERVER_URL ? process.env.AUTH_SERVER_URL : '/realms/mcp-test/protocol/openid-connect/token/introspect'
+    oauthMetadata.introspection_endpoint = new URL(`${INTROSPECTION_PATH}`, authServerUrl).href; 
 
     return oauthMetadata;
 };

@@ -519,7 +519,10 @@ let authMiddleware = null;
 if (useOAuth) {
     // Create auth middleware for MCP endpoints
     const mcpServerUrl = new URL(`http://localhost:${MCP_PORT}/mcp`);
-    const authServerUrl = new URL(`http://localhost:${AUTH_PORT}`);
+    //const authServerUrl = new URL(`http://localhost:${AUTH_PORT}`);
+    // use keycloak
+    const AUTH_SERVER_URL = process.env.AUTH_SERVER_URL ? process.env.AUTH_SERVER_URL : 'http://localhost:8080/realms/mcp-test'
+    const authServerUrl = new URL(`${AUTH_SERVER_URL}`);
 
     const oauthMetadata: OAuthMetadata = setupAuthServer({ authServerUrl, mcpServerUrl, strictResource: strictOAuth });
 
@@ -531,13 +534,16 @@ if (useOAuth) {
                 throw new Error('No token verification endpoint available in metadata');
             }
 
+            const CLIENT_BASIC_CREDENTIAL = process.env.CLIENT_BASIC_CREDENTIAL ? process.env.CLIENT_BASIC_CREDENTIAL : 'gknb0OpOL1SAGb2evE2s4zAwgb5H4z9u'
             const response = await fetch(endpoint, {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded'
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'Authorization': `Basic ${CLIENT_BASIC_CREDENTIAL}`
                 },
                 body: new URLSearchParams({
-                    token: token
+                    token: token,
+                    token_type_hint: 'access_token'
                 }).toString()
             });
 
